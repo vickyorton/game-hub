@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matching Cards</title>
+<style>
+body{margin:0;font-family:"Segoe UI",sans-serif;background:#0b1220;color:#e6eef6;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;}
+#grid{display:grid;grid-template-columns:repeat(4,80px);grid-gap:10px;margin-top:20px;}
+.card{width:80px;height:80px;background:#3ddc84;color:#0b1220;font-size:32px;font-weight:bold;display:flex;justify-content:center;align-items:center;border-radius:8px;cursor:pointer;user-select:none;}
+button{margin-top:10px;padding:6px 12px;border-radius:8px;border:none;background:#2c3a5d;color:#fff;cursor:pointer;}
+button:hover{background:#3a4a6e;}
+.score{margin-top:10px;}
+</style>
+</head>
+<body>
+<h2>🃏 Matching Cards</h2>
+<div class="score">Time: <span id="timer">0.00</span>s</div>
+<div id="grid"></div>
+<button id="resetBtn">Reset</button>
+<button onclick="location.href='index.html'">⬅ Back</button>
+
+<script>
+const grid=document.getElementById('grid');
+const timerEl=document.getElementById('timer');
+let symbols=['A','A','B','B','C','C','D','D','E','E','F','F','G','G','H','H'];
+let cards=[],flipped=[],matches=0,timer=0,interval=null,started=false;
+
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+
+function setup(){
+  grid.innerHTML=''; symbols=shuffle(symbols.slice()); cards=[]; flipped=[]; matches=0; timer=0; started=false;
+  clearInterval(interval); timerEl.textContent='0.00';
+  symbols.forEach((s,i)=>{
+    let card=document.createElement('div'); card.className='card'; card.dataset.symbol=s;
+    card.addEventListener('click',()=>flip(card)); grid.appendChild(card); cards.push(card);
+  });
+}
+
+function startTimer(){ if(started) return; started=true; interval=setInterval(()=>{timer+=0.01; timerEl.textContent=timer.toFixed(2);},10);}
+function stopTimer(){clearInterval(interval); started=false;}
+
+function flip(card){
+  startTimer();
+  if(card.classList.contains('flipped')||card.classList.contains('matched')||flipped.length>=2) return;
+  card.classList.add('flipped'); card.textContent=card.dataset.symbol; flipped.push(card);
+  if(flipped.length===2) checkMatch();
+}
+
+function checkMatch(){
+  const [a,b]=flipped;
+  if(a.dataset.symbol===b.dataset.symbol){
+    a.classList.add('matched'); b.classList.add('matched'); matches++; flipped=[];
+    if(matches===8){stopTimer(); fireworks();}
+  } else {
+    a.style.backgroundColor="red"; b.style.backgroundColor="red";
+    setTimeout(()=>{
+      a.classList.remove('flipped'); b.classList.remove('flipped'); a.textContent=''; b.textContent='';
+      a.style.backgroundColor="#3ddc84"; b.style.backgroundColor="#3ddc84";
+      timer+=3; timerEl.textContent=timer.toFixed(2); flipped=[];
+    },700);
+  }
+}
+
+function fireworks(){
+  const canvas=document.createElement('canvas'); canvas.width=grid.offsetWidth; canvas.height=grid.offsetHeight;
+  canvas.style.position="absolute"; canvas.style.top=grid.offsetTop+'px'; canvas.style.left=grid.offsetLeft+'px';
+  document.body.appendChild(canvas); const ctx=canvas.getContext('2d');
+  let particles=[]; for(let i=0;i<100;i++){particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,dx:(Math.random()-0.5)*5,dy:(Math.random()-0.5)*5,alpha:1});}
+  let interval=setInterval(()=>{
+    ctx.fillStyle="rgba(0,0,0,0.1)"; ctx.fillRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{p.x+=p.dx;p.y+=p.dy;p.alpha-=0.02;ctx.fillStyle=`rgba(255,215,0,${p.alpha})`;ctx.beginPath();ctx.arc(p.x,p.y,3,0,2*Math.PI);ctx.fill();});
+  },30);
+  setTimeout(()=>{clearInterval(interval);document.body.removeChild(canvas);setup();},3000);
+}
+
+document.getElementById('resetBtn').onclick=setup;
+setup();
+</script>
+</body>
+</html>

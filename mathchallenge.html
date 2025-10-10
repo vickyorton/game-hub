@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Challenge</title>
+<style>
+body{margin:0;font-family:"Segoe UI",sans-serif;background:#0b1220;color:#e6eef6;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;}
+#question{font-size:32px;margin-top:20px;}
+#answer{font-size:24px;padding:6px 10px;width:100px;border-radius:8px;border:none;}
+button{margin-top:10px;padding:6px 12px;border-radius:8px;border:none;background:#2c3a5d;color:#fff;cursor:pointer;}
+button:hover{background:#3a4a6e;}
+.score{margin-top:10px;}
+</style>
+</head>
+<body>
+<h2>🧮 Math Challenge</h2>
+<div class="score">Time Left: <span id="time">30.00</span>s | Score: <span id="score">0</span> | High Score: <span id="highScore">0</span></div>
+<div id="question">Press Enter to Start</div>
+<input type="number" id="answer" placeholder="Answer" disabled>
+<button id="resetBtn">Reset</button>
+<button onclick="location.href='index.html'">⬅ Back</button>
+
+<script>
+const questionEl=document.getElementById('question');
+const answerEl=document.getElementById('answer');
+const timeEl=document.getElementById('time');
+const scoreEl=document.getElementById('score');
+const highEl=document.getElementById('highScore');
+const resetBtn=document.getElementById('resetBtn');
+
+let score=0,highScore=Number(localStorage.getItem('mathHighScore')||0);
+highEl.textContent=highScore;
+
+let time=30,interval=null,currentAnswer=null;
+
+function generateQuestion(){
+  let a=Math.floor(Math.random()*20)+1;
+  let b=Math.floor(Math.random()*20)+1;
+  let ops=['+','-','*']; let op=ops[Math.floor(Math.random()*ops.length)];
+  currentAnswer=eval(`${a}${op}${b}`);
+  questionEl.textContent=`${a} ${op} ${b} = ?`;
+}
+
+function startTimer(){
+  if(interval) clearInterval(interval);
+  interval=setInterval(()=>{
+    time-=0.01;
+    if(time<=0){time=0; clearInterval(interval); endGame(); return;}
+    timeEl.textContent=time.toFixed(2);
+  },10);
+}
+
+function endGame(){
+  answerEl.disabled=true;
+  alert(`Time's up! Your Score: ${score}`);
+  if(score>highScore){highScore=score; localStorage.setItem('mathHighScore',highScore); highEl.textContent=highScore;}
+}
+
+answerEl.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    if(!interval) startTimer();
+    if(Number(answerEl.value)===currentAnswer){score++; scoreEl.textContent=score;}
+    answerEl.value=''; generateQuestion();
+  }
+});
+
+resetBtn.addEventListener('click',()=>{
+  score=0; scoreEl.textContent=score;
+  time=30; timeEl.textContent=time.toFixed(2);
+  answerEl.value=''; answerEl.disabled=false;
+  generateQuestion();
+  clearInterval(interval); interval=null;
+});
+
+answerEl.disabled=false;
+answerEl.focus();
+</script>
+</body>
+</html>

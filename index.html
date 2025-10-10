@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Game Zone — Interactive Menu</title>
+<style>
+body{margin:0;font-family:"Segoe UI",sans-serif;background:radial-gradient(circle at top,#0b1220,#070b12);color:#e6eef6;display:flex;justify-content:center;align-items:center;min-height:100vh;}
+.container{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;padding:20px;}
+.tile{width:220px;height:200px;background:#111a2c;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.4);display:flex;flex-direction:column;justify-content:space-between;align-items:center;cursor:pointer;text-decoration:none;color:inherit;padding:10px;transition:transform .3s,background .3s;}
+.tile:hover{transform:scale(1.05);background:#162544;}
+.tile span{font-size:20px;font-weight:600;margin-bottom:6px;}
+.tile canvas{border-radius:8px;background:#0f1724;width:200px;height:100px;}
+.score{font-size:12px;color:#9aa6b8;margin-top:4px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="container">
+<a href="snake.html" class="tile">
+<span>🐍 Snake Bot</span>
+<canvas id="preview-snake"></canvas>
+<div class="score">High Score: <span id="high-snake">0</span></div>
+</a>
+<a href="memory.html" class="tile">
+<span>🃏 Matching Cards</span>
+<canvas id="preview-memory"></canvas>
+<div class="score">Best Time: <span id="high-memory">0</span>s</div>
+</a>
+<a href="tictactoe.html" class="tile">
+<span>❌⭕ Tic-Tac-Toe</span>
+<canvas id="preview-tictactoe"></canvas>
+<div class="score">X Wins: <span id="high-tictactoeX">0</span> | O Wins: <span id="high-tictactoeO">0</span></div>
+</a>
+<a href="puzzle2048.html" class="tile">
+<span>🔢 2048 Puzzle</span>
+<canvas id="preview-2048"></canvas>
+<div class="score">Max Tile: <span id="high-2048">0</span></div>
+</a>
+<a href="mathchallenge.html" class="tile">
+<span>🧮 Math Challenge</span>
+<canvas id="preview-math"></canvas>
+<div class="score">High Score: <span id="high-math">0</span></div>
+</a>
+</div>
+
+<script>
+// Load high scores from localStorage
+document.getElementById('high-snake').textContent = JSON.parse(localStorage.getItem('snakeHighScores')||'{"200":0,"120":0,"70":0}')['120'];
+document.getElementById('high-memory').textContent = localStorage.getItem('memoryBestTime')||0;
+document.getElementById('high-tictactoeX').textContent = localStorage.getItem('tictactoeWinX')||0;
+document.getElementById('high-tictactoeO').textContent = localStorage.getItem('tictactoeWinO')||0;
+document.getElementById('high-2048').textContent = localStorage.getItem('puzzle2048Max')||0;
+document.getElementById('high-math').textContent = localStorage.getItem('mathHighScore')||0;
+
+// Snake Preview Animation
+const snakeCanvas=document.getElementById('preview-snake');const snakeCtx=snakeCanvas.getContext('2d');let snakeX=10;
+function drawSnakePreview(){snakeCtx.fillStyle="#0f1724";snakeCtx.fillRect(0,0,200,100);snakeCtx.fillStyle="#3ddc84";snakeCtx.fillRect(snakeX,40,20,20);snakeX+=2;if(snakeX>180) snakeX=0;requestAnimationFrame(drawSnakePreview);}drawSnakePreview();
+
+// Memory Preview
+const memCanvas=document.getElementById('preview-memory');const memCtx=memCanvas.getContext('2d');
+function drawMemoryPreview(){memCtx.fillStyle="#0f1724";memCtx.fillRect(0,0,200,100);for(let i=0;i<4;i++){for(let j=0;j<2;j++){memCtx.fillStyle=(i+j)%2===0?"#3ddc84":"#162137";memCtx.fillRect(i*45+5,j*45+5,40,40);}}requestAnimationFrame(drawMemoryPreview);}drawMemoryPreview();
+
+// Tic-Tac-Toe Preview
+const tttCanvas=document.getElementById('preview-tictactoe');const tttCtx=tttCanvas.getContext('2d');
+function drawTTTPreview(){tttCtx.fillStyle="#0f1724";tttCtx.fillRect(0,0,200,100);tttCtx.strokeStyle="#3ddc84";tttCtx.lineWidth=2;for(let i=1;i<3;i++){tttCtx.beginPath();tttCtx.moveTo(i*50,0);tttCtx.lineTo(i*50,100);tttCtx.stroke();tttCtx.beginPath();tttCtx.moveTo(0,i*50);tttCtx.lineTo(200,i*50);tttCtx.stroke();}tttCtx.fillStyle="#3ddc84"; tttCtx.font="20px Arial"; tttCtx.fillText("X",10,40); tttCtx.fillText("O",60,40); requestAnimationFrame(drawTTTPreview);}drawTTTPreview();
+
+// 2048 Preview
+const p2048Canvas=document.getElementById('preview-2048');const p2048Ctx=p2048Canvas.getContext('2d');
+function draw2048Preview(){p2048Ctx.fillStyle="#0f1724";p2048Ctx.fillRect(0,0,200,100);p2048Ctx.fillStyle="#3ddc84";p2048Ctx.fillRect(10,10,40,40);p2048Ctx.fillRect(60,10,40,40);p2048Ctx.fillRect(10,60,40,40);p2048Ctx.fillRect(60,60,40,40);requestAnimationFrame(draw2048Preview);}draw2048Preview();
+
+// Math Challenge Preview
+const mathCanvas=document.getElementById('preview-math');const mathCtx=mathCanvas.getContext('2d');
+function drawMathPreview(){mathCtx.fillStyle="#0f1724";mathCtx.fillRect(0,0,200,100);mathCtx.fillStyle="#3ddc84"; mathCtx.font="20px Arial"; mathCtx.fillText("7 + 5 = ?",20,50); requestAnimationFrame(drawMathPreview);}drawMathPreview();
+</script>
+</body>
+</html>

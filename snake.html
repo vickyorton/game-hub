@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snake Bot</title>
+<style>
+body{margin:0;font-family:"Segoe UI",sans-serif;background:#0b1220;color:#e6eef6;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;}
+canvas{background:#111a2c;border-radius:12px;margin-top:20px;}
+h2, .score, select, button{margin-top:10px;}
+button, select{padding:6px 12px;border-radius:8px;border:none;background:#2c3a5d;color:#fff;cursor:pointer;}
+button:hover, select:hover{background:#3a4a6e;}
+</style>
+</head>
+<body>
+<h2>🐍 Snake Bot</h2>
+<div>
+  Difficulty: 
+  <select id="difficulty">
+    <option value="200">Easy</option>
+    <option value="120" selected>Medium</option>
+    <option value="70">Hard</option>
+  </select>
+</div>
+<canvas id="snakeCanvas" width="400" height="400"></canvas>
+<div class="score">Score: <span id="snakeScore">0</span></div>
+<div class="score">High Score: <span id="snakeHigh">0</span></div>
+<button id="snakeReset">Reset</button>
+<button onclick="location.href='index.html'">⬅ Back</button>
+
+<script>
+const c=document.getElementById('snakeCanvas');
+const ctx=c.getContext('2d');
+const scoreEl=document.getElementById('snakeScore');
+const highEl=document.getElementById('snakeHigh');
+const resetBtn=document.getElementById('snakeReset');
+const difficultySelect=document.getElementById('difficulty');
+
+let snake=[{x:10,y:10}], dir={x:0,y:0}, nextDir={x:0,y:0}, food={x:15,y:15}, score=0, loop, running=false;
+let speed=Number(difficultySelect.value);
+let highScores=JSON.parse(localStorage.getItem('snakeHighScores')||'{"200":0,"120":0,"70":0}');
+highEl.textContent=highScores[speed];
+
+function drawCell(x,y,color){ctx.fillStyle=color;ctx.fillRect(x*20+1,y*20+1,18,18);}
+function draw(){
+  ctx.fillStyle="#0f1724";ctx.fillRect(0,0,400,400);
+  drawCell(food.x,food.y,"#3ddc84");
+  snake.forEach((s,i)=>drawCell(s.x,s.y,i===0?"#fff":"#9bdc7a"));
+}
+
+function placeFood(){food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)};}
+function step(){
+  if((nextDir.x!==-dir.x||nextDir.y!==-dir.y)||(dir.x===0&&dir.y===0)) dir=nextDir;
+  if(dir.x===0&&dir.y===0) return draw();
+  const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+  if(head.x<0||head.y<0||head.x>=20||head.y>=20||snake.some(s=>s.x===head.x&&s.y===head.y)){
+    clearInterval(loop); running=false;
+    if(score>highScores[speed]){highScores[speed]=score; localStorage.setItem('snakeHighScores',JSON.stringify(highScores));}
+    highEl.textContent=highScores[speed]; alert("Game Over! Score: "+score+" High: "+highScores[speed]); return;
+  }
+  snake.unshift(head);
+  if(head.x===food.x&&head.y===food.y){score++; scoreEl.textContent=score; placeFood();}
+  else snake.pop();
+  draw();
+}
+
+function start(){
+  if(running) return;
+  if(dir.x===0&&dir.y===0) nextDir={x:1,y:0};
+  running=true; loop=setInterval(step,speed);
+}
+
+function reset(){
+  clearInterval(loop);
+  snake=[{x:10,y:10}]; dir={x:0,y:0}; nextDir={x:0,y:0};
+  placeFood(); score=0; scoreEl.textContent=score; running=false; draw();
+}
+
+difficultySelect.onchange=()=>{speed=Number(difficultySelect.value); highEl.textContent=highScores[speed]; reset();}
+window.addEventListener("keydown",e=>{
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)) e.preventDefault();
+  const map={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}};
+  if(map[e.key]) nextDir=map[e.key];
+  if(e.key===" ") start();
+});
+resetBtn.onclick=reset;
+reset();
+</script>
+</body>
+</html>
